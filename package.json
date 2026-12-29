@@ -1,0 +1,49 @@
+{
+  "name": "swarmlint",
+  "version": "1.0.0",
+  "description": "Deterministic verification, consistency auditing, and patch generation for IRYS Stateful Swarms and @iqidis/blackboard-mcp blackboards.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Dhruv Sharma <dhruvsharma71105@gmail.com>",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/dhruv-sharma07/swarmlint.git"
+  },
+  "bin": {
+    "swarmlint": "./dist/cli.js"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "audit:samples": "node dist/cli.js audit samples/entity_details_bb.json --markdown samples/entity_report.md && node dist/cli.js audit samples/lien_and_debt_bb.json --markdown samples/lien_report.md",
+    "dev:web": "npm --prefix web run dev",
+    "build:web": "npm --prefix web run build"
+  },
+  "keywords": [
+    "irys",
+    "stateful-swarms",
+    "blackboard-mcp",
+    "mcp",
+    "ai-agents",
+    "verification",
+    "linter",
+    "audit",
+    "multi-agent"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "typescript": "^5.7.2",
+    "vitest": "^2.1.8"
+  }
+}
