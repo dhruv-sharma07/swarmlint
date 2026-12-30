@@ -19,7 +19,7 @@ export const DiffHighlight: React.FC<DiffHighlightProps> = ({ text, highlight })
   return (
     <span>
       {before}
-      <mark className="bg-cyan-500/20 text-cyan-200 border border-cyan-400/30 rounded px-1 py-0.5 font-medium">
+      <mark className="bg-[#faf1f3] text-[#7a2335] underline decoration-[#7a2335]/60 underline-offset-2 px-0.5 font-medium">
         {match}
       </mark>
       {after}

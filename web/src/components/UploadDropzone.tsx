@@ -1,5 +1,5 @@
 import React, { useRef, useState } from "react";
-import { UploadCloud } from "lucide-react";
+import { Upload } from "lucide-react";
 
 interface UploadDropzoneProps {
   onLoadJson: (raw: unknown, fileName: string) => void;
@@ -39,10 +39,10 @@ export const UploadDropzone: React.FC<UploadDropzoneProps> = ({ onLoadJson }) =>
         if (f) handleFile(f);
       }}
       onClick={() => inputRef.current?.click()}
-      className={`cursor-pointer rounded-xl border border-dashed px-4 py-3 flex items-center gap-3 transition-colors ${
+      className={`cursor-pointer border border-dashed px-3.5 py-2 flex items-center gap-2.5 transition-colors text-[12px] ${
         dragging
-          ? "border-cyan-400 bg-cyan-500/10"
-          : "border-slate-700/80 hover:border-cyan-400/60 bg-slate-900/40"
+          ? "border-[#7a2335] bg-[#faf1f3]"
+          : "border-[#a8a293] hover:border-[#1d2024] bg-white"
       }`}
     >
       <input
@@ -56,19 +56,10 @@ export const UploadDropzone: React.FC<UploadDropzoneProps> = ({ onLoadJson }) =>
           e.target.value = "";
         }}
       />
-      <UploadCloud className="w-4 h-4 text-cyan-400 shrink-0" />
-      <div className="min-w-0">
-        <div className="text-xs font-medium text-slate-200 truncate">
-          Load custom blackboard JSON (client-side only)
-        </div>
-        {error ? (
-          <div className="text-[11px] text-rose-400">{error}</div>
-        ) : (
-          <div className="text-[11px] text-slate-500">
-            Supports @iqidis/blackboard-mcp &amp; irys-stateful-swarms
-          </div>
-        )}
-      </div>
+      <Upload className="w-3.5 h-3.5 text-[#7a2335] shrink-0" />
+      <span className="truncate font-medium text-[#1d2024]">
+        {error ? error : "Upload custom blackboard .json"}
+      </span>
     </div>
   );
 };

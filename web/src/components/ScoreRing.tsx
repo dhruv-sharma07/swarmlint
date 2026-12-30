@@ -7,49 +7,39 @@ interface ScoreRingProps {
 }
 
 export const ScoreRing: React.FC<ScoreRingProps> = ({ score, grade, gateStatus }) => {
-  const radius = 56;
-  const stroke = 10;
-  const circumference = 2 * Math.PI * radius;
-  const offset = circumference - (Math.max(0, Math.min(100, score)) / 100) * circumference;
-
-  const color =
+  const accent =
     gateStatus === "PASS"
-      ? "#10b981"
+      ? "text-[#1e5f3e]"
       : gateStatus === "WARN"
-        ? "#f59e0b"
-        : "#f43f5e";
+        ? "text-[#8a6420]"
+        : "text-[#7a2335]";
+
+  const barBg =
+    gateStatus === "PASS"
+      ? "bg-[#1e5f3e]"
+      : gateStatus === "WARN"
+        ? "bg-[#8a6420]"
+        : "bg-[#7a2335]";
 
   return (
-    <div className="relative inline-flex items-center justify-center w-36 h-36 shrink-0">
-      <svg className="w-36 h-36 -rotate-90" viewBox="0 0 140 140">
-        <circle
-          cx="70"
-          cy="70"
-          r={radius}
-          fill="none"
-          stroke="rgba(148,163,184,0.14)"
-          strokeWidth={stroke}
-        />
-        <circle
-          cx="70"
-          cy="70"
-          r={radius}
-          fill="none"
-          stroke={color}
-          strokeWidth={stroke}
-          strokeLinecap="round"
-          strokeDasharray={circumference}
-          strokeDashoffset={offset}
-          style={{ transition: "stroke-dashoffset 600ms cubic-bezier(0.22, 1, 0.36, 1)" }}
-        />
-      </svg>
-      <div className="absolute inset-0 flex flex-col items-center justify-center">
-        <span className="text-3xl font-bold font-mono tracking-tight text-white">
+    <div className="shrink-0 pr-6 border-r border-[#d8d3c6] min-w-[148px]">
+      <div className="text-[11px] uppercase tracking-[0.09em] text-[#5c5a52] font-semibold">
+        Audit Score
+      </div>
+      <div className="flex items-baseline gap-1 mt-1">
+        <span className={`font-serif-ed text-5xl font-bold leading-none ${accent}`}>
           {score}
         </span>
-        <span className="text-[11px] font-medium uppercase tracking-widest text-slate-400">
-          Grade {grade}
-        </span>
+        <span className="font-mono text-sm text-[#5c5a52]">/100</span>
+      </div>
+      <div className="h-[3px] w-full bg-[#e6e1d5] mt-3">
+        <div
+          className={`h-full ${barBg}`}
+          style={{ width: `${Math.max(0, Math.min(100, score))}%` }}
+        />
+      </div>
+      <div className="text-[12px] font-mono text-[#5c5a52] mt-2">
+        Grade <strong className="text-[#1d2024]">{grade}</strong> · {gateStatus}
       </div>
     </div>
   );

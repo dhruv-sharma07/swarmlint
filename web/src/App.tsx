@@ -8,21 +8,12 @@ import {
 } from "@swarmlint/index";
 import type { AuditReport, FindingCategory, Severity } from "@swarmlint/types";
 import {
-  Activity,
-  AlertTriangle,
   Check,
   CheckCircle2,
   Copy,
   Download,
   ExternalLink,
-  FileCode2,
-  FileWarning,
-  GitCompareArrows,
-  Layers,
   Search,
-  ShieldAlert,
-  ShieldCheck,
-  Sparkles,
 } from "lucide-react";
 import { ScoreRing } from "./components/ScoreRing";
 import { FindingCard } from "./components/FindingCard";
@@ -105,8 +96,7 @@ export default function App() {
       const res = await fetch(meta.url);
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const json = await res.json();
-      const rep = auditBlackboard(json, meta.id);
-      setReport(rep);
+      setReport(auditBlackboard(json, meta.id));
     } catch (err) {
       setError(
         err instanceof Error ? err.message : "Failed to load benchmark sample."
@@ -178,66 +168,49 @@ export default function App() {
     setTimeout(() => setCopiedPatch(false), 1800);
   };
 
-  const gateBadge =
+  const gateCls =
     report?.gateStatus === "PASS"
-      ? { cls: "bg-emerald-500/15 text-emerald-300 border-emerald-500/30", icon: ShieldCheck }
+      ? "text-[#1e5f3e] bg-[#eef6f1] border-[#1e5f3e]/40"
       : report?.gateStatus === "WARN"
-        ? { cls: "bg-amber-500/15 text-amber-300 border-amber-500/30", icon: AlertTriangle }
-        : { cls: "bg-rose-500/15 text-rose-300 border-rose-500/30", icon: ShieldAlert };
-
-  const GateIcon = gateBadge.icon;
+        ? "text-[#8a6420] bg-[#faf5ea] border-[#8a6420]/40"
+        : "text-[#7a2335] bg-[#faf1f3] border-[#7a2335]/40";
 
   return (
     <div className="min-h-screen flex flex-col">
-      {/* Header */}
-      <header className="sticky top-0 z-30 border-b border-slate-800/80 bg-[#090D16]/85 backdrop-blur-md">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-cyan-400/20 to-emerald-400/10 border border-cyan-400/30 flex items-center justify-center">
-              <ShieldCheck className="w-5 h-5 text-cyan-300" />
+      {/* Editorial Docket Header */}
+      <header className="bg-white border-b border-[#d8d3c6]">
+        <div className="max-w-6xl mx-auto px-5 py-4 flex items-end justify-between gap-4 flex-wrap double-bottom">
+          <div>
+            <div className="text-[11px] font-mono uppercase tracking-[0.12em] text-[#7a2335] font-semibold">
+              IRYS Stateful Swarms · Verification Sheet v{TOOL_VERSION}
             </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="font-bold tracking-tight text-white text-base">
-                  SwarmLint
-                </span>
-                <span className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-cyan-300 border border-slate-700">
-                  v{TOOL_VERSION}
-                </span>
-              </div>
-              <p className="text-[11px] text-slate-400 hidden sm:block">
-                Verification &amp; Consistency Layer for IRYS Stateful Swarms
-              </p>
-            </div>
+            <h1 className="font-serif-ed text-3xl font-bold tracking-tight text-[#1d2024] leading-tight">
+              SwarmLint
+            </h1>
           </div>
-
-          <div className="flex items-center gap-2 sm:gap-3">
+          <div className="flex items-center gap-4 text-[12.5px] text-[#5c5a52]">
             <a
               href="https://github.com/dl1683/irys-stateful-swarms"
               target="_blank"
               rel="noreferrer"
-              className="hidden md:inline-flex items-center gap-1.5 text-xs text-slate-400 hover:text-slate-200 px-2.5 py-1.5 rounded-lg border border-transparent hover:border-slate-800 transition-colors"
+              className="hidden sm:inline-flex items-center gap-1 hover:text-[#7a2335]"
             >
-              Built on Stateful Swarms
-              <ExternalLink className="w-3 h-3" />
+              Stateful Swarms Spec <ExternalLink className="w-3 h-3" />
             </a>
             <a
               href="https://github.com/dhruv-sharma07/swarmlint"
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-200 hover:text-white px-3 py-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-800 border border-slate-700/80 transition-colors"
+              className="font-semibold text-[#1d2024] underline decoration-[#d8d3c6] underline-offset-4 hover:decoration-[#7a2335]"
             >
-              <FileCode2 className="w-3.5 h-3.5 text-cyan-300" />
-              GitHub
+              GitHub Repository
             </a>
           </div>
         </div>
-      </header>
 
-      <main className="max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 flex-1 space-y-6">
-        {/* Sample Selector + Upload */}
-        <section className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-stretch">
-          <div className="lg:col-span-8 grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+        {/* Sample Switcher Strip + File Loader */}
+        <div className="max-w-6xl mx-auto px-5 py-3 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
+          <div className="flex flex-wrap gap-1.5" role="group" aria-label="Benchmark blackboards">
             {SAMPLES.map((s) => {
               const active = selectedSample === s.id;
               return (
@@ -245,272 +218,201 @@ export default function App() {
                   key={s.id}
                   type="button"
                   onClick={() => loadSample(s)}
-                  className={`text-left rounded-xl p-3.5 border transition-all ${
+                  className={`text-left px-3 py-1.5 text-[12px] border transition-colors ${
                     active
-                      ? "bg-cyan-500/10 border-cyan-400/50 shadow-[0_0_24px_rgba(34,211,238,0.08)]"
-                      : "bg-[#0F1624]/80 border-slate-800/80 hover:border-slate-600"
+                      ? "bg-[#1d2024] text-white border-[#1d2024]"
+                      : "bg-[#f7f5ef] text-[#2b2926] border-[#d8d3c6] hover:border-[#2b2926]"
                   }`}
                 >
-                  <div className="flex items-center justify-between gap-2 mb-1">
-                    <span className="text-[10px] font-mono uppercase tracking-wider text-cyan-300">
-                      {s.scoreLabel}
-                    </span>
-                    {active && <span className="w-1.5 h-1.5 rounded-full bg-cyan-400" />}
-                  </div>
-                  <div className="text-xs font-semibold text-slate-100 leading-snug">
-                    {s.label}
-                  </div>
-                  <div className="text-[11px] text-slate-500 mt-0.5">{s.subtitle}</div>
+                  <span className="font-semibold">{s.label}</span>
+                  <span
+                    className={`ml-2 font-mono text-[10.5px] ${
+                      active ? "text-[#d8d3c6]" : "text-[#5c5a52]"
+                    }`}
+                  >
+                    {s.scoreLabel}
+                  </span>
                 </button>
               );
             })}
           </div>
-          <div className="lg:col-span-4 flex">
-            <div className="w-full flex flex-col justify-center">
-              <UploadDropzone onLoadJson={handleCustomJson} />
-            </div>
+          <div className="lg:w-72">
+            <UploadDropzone onLoadJson={handleCustomJson} />
           </div>
-        </section>
+        </div>
+      </header>
 
-        {/* Navigation Tabs */}
-        <nav className="flex items-center gap-1 overflow-x-auto border-b border-slate-800/80 pb-px">
+      <main className="max-w-6xl w-full mx-auto px-5 py-6 flex-1 space-y-6">
+        {/* Flat Underline Tabs */}
+        <nav className="flex items-center gap-6 overflow-x-auto border-b border-[#d8d3c6]">
           {(
             [
-              { key: "overview", label: "Audit Overview", icon: Activity },
-              {
-                key: "findings",
-                label: `Findings (${report?.summaryCounts.total ?? 0})`,
-                icon: FileWarning,
-              },
-              {
-                key: "entities",
-                label: `Entity Clusters (${report?.entityClusters.length ?? 0})`,
-                icon: GitCompareArrows,
-              },
-              { key: "hygiene", label: "Hygiene & Provenance", icon: Layers },
-              { key: "patch", label: "bb_write Patch & Export", icon: Sparkles },
-            ] as Array<{ key: TabKey; label: string; icon: React.FC<{ className?: string }> }>
-          ).map(({ key, label, icon: Icon }) => {
+              { key: "overview", label: "Overview" },
+              { key: "findings", label: `Findings (${report?.summaryCounts.total ?? 0})` },
+              { key: "entities", label: `Entity Clusters (${report?.entityClusters.length ?? 0})` },
+              { key: "hygiene", label: "Hygiene & Provenance" },
+              { key: "patch", label: "bb_write Patch" },
+            ] as Array<{ key: TabKey; label: string }>
+          ).map(({ key, label }) => {
             const active = activeTab === key;
             return (
               <button
                 key={key}
                 type="button"
                 onClick={() => setActiveTab(key)}
-                className={`inline-flex items-center gap-2 px-4 py-2.5 text-xs font-medium whitespace-nowrap border-b-2 transition-colors ${
+                className={`pb-2.5 text-[13px] whitespace-nowrap border-b-2 transition-colors ${
                   active
-                    ? "border-cyan-400 text-cyan-200"
-                    : "border-transparent text-slate-400 hover:text-slate-200"
+                    ? "border-[#7a2335] text-[#1d2024] font-semibold"
+                    : "border-transparent text-[#5c5a52] hover:text-[#1d2024]"
                 }`}
               >
-                <Icon className="w-3.5 h-3.5" />
                 {label}
               </button>
             );
           })}
         </nav>
 
-        {/* Error / Loading */}
         {error && (
-          <div className="panel p-4 border-rose-500/40 bg-rose-500/10 text-sm text-rose-200">
+          <div className="border-l-4 border-[#7a2335] bg-[#faf1f3] px-4 py-3 text-[13px] text-[#7a2335]">
             Error: {error}
           </div>
         )}
         {loading && (
-          <div className="panel p-12 text-center text-sm text-slate-400">
+          <div className="sheet p-12 text-center text-[13px] text-[#5c5a52] font-mono">
             Running deterministic audit engine on blackboard…
           </div>
         )}
 
-        {/* OVERVIEW TAB */}
+        {/* OVERVIEW */}
         {!loading && report && activeTab === "overview" && (
-          <div className="space-y-6">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-              {/* Readiness Hero Card */}
-              <div className="panel lg:col-span-5 p-6 flex flex-col justify-between gap-5">
-                <div className="flex items-start justify-between gap-4">
-                  <div>
-                    <span className="text-[11px] font-mono uppercase tracking-wider text-slate-400">
-                      Readiness Gate · {report.blackboard.format}
+          <div className="space-y-8">
+            <section className="sheet p-6">
+              <div className="flex flex-col md:flex-row gap-6 items-start">
+                <ScoreRing
+                  score={report.readinessScore}
+                  grade={report.grade}
+                  gateStatus={report.gateStatus}
+                />
+                <div className="flex-1 min-w-0 space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <div className="text-[11px] font-mono uppercase text-[#5c5a52]">
+                        {report.blackboard.format} · iter {report.blackboard.iteration}
+                      </div>
+                      <h2 className="font-serif-ed text-2xl font-bold text-[#1d2024] break-all">
+                        {report.blackboard.id}
+                      </h2>
+                    </div>
+                    <span className={`font-mono text-[11.5px] font-semibold px-2.5 py-1 border ${gateCls}`}>
+                      GATE: {report.gateStatus}
                     </span>
-                    <h1 className="text-lg font-bold text-white mt-1 break-all">
-                      {report.blackboard.id}
-                    </h1>
                   </div>
-                  <span
-                    className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border shrink-0 ${gateBadge.cls}`}
-                  >
-                    <GateIcon className="w-3.5 h-3.5" />
-                    {report.gateStatus}
-                  </span>
-                </div>
-
-                <div className="flex items-center gap-6">
-                  <ScoreRing
-                    score={report.readinessScore}
-                    grade={report.grade}
-                    gateStatus={report.gateStatus}
-                  />
-                  <div className="space-y-2 text-xs flex-1">
-                    {(
-                      [
-                        ["Critical", report.summaryCounts.critical, "text-rose-300"],
-                        ["High", report.summaryCounts.high, "text-amber-300"],
-                        ["Medium", report.summaryCounts.medium, "text-cyan-300"],
-                        ["Low", report.summaryCounts.low, "text-slate-300"],
-                      ] as const
-                    ).map(([label, val, cls]) => (
-                      <div key={label} className="flex items-center justify-between">
-                        <span className="text-slate-400">{label}</span>
-                        <span className={`font-mono font-semibold ${cls}`}>{val}</span>
-                      </div>
-                    ))}
+                  <p className="text-[13.5px] text-[#5c5a52] leading-relaxed max-w-3xl">
+                    {report.blackboard.task}
+                  </p>
+                  <div className="flex flex-wrap gap-x-6 gap-y-1 pt-2 border-t border-[#e7e3d8] text-[12px] font-mono">
+                    <span>Critical: <strong className="text-[#7a2335]">{report.summaryCounts.critical}</strong></span>
+                    <span>High: <strong className="text-[#8a6420]">{report.summaryCounts.high}</strong></span>
+                    <span>Medium: <strong>{report.summaryCounts.medium}</strong></span>
+                    <span>Low: <strong>{report.summaryCounts.low}</strong></span>
+                    <span className="text-[#5c5a52]">· Active: {report.blackboard.activeEntries}/{report.blackboard.totalEntries}</span>
+                    <span className="text-[#5c5a52]">· Docs read: {report.blackboard.fullyReadDocuments}/{report.blackboard.totalDocuments}</span>
+                    <span className="text-[#5c5a52]">· Quotes: {report.blackboard.evidenceQuoteRate}%</span>
                   </div>
-                </div>
-
-                <p className="text-xs text-slate-400 leading-relaxed line-clamp-3 border-t border-slate-800/80 pt-3">
-                  {report.blackboard.task}
-                </p>
-              </div>
-
-              {/* Category Scores */}
-              <div className="panel lg:col-span-7 p-6 space-y-4">
-                <div className="flex items-center justify-between">
-                  <h2 className="text-sm font-semibold text-white">
-                    6-Axis Verification Breakdown
-                  </h2>
-                  <span className="text-[11px] font-mono text-slate-500">
-                    0 API calls · deterministic
-                  </span>
-                </div>
-                <div className="space-y-3.5">
-                  {report.categoryScores.map((cs) => {
-                    const barColor =
-                      cs.score >= 85
-                        ? "bg-emerald-400"
-                        : cs.score >= 65
-                          ? "bg-amber-400"
-                          : "bg-rose-400";
-                    return (
-                      <div key={cs.category}>
-                        <div className="flex items-center justify-between text-xs mb-1.5">
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setCatFilter(cs.category);
-                              setSevFilter("all");
-                              setActiveTab("findings");
-                            }}
-                            className="font-medium text-slate-200 hover:text-cyan-300 transition-colors"
-                          >
-                            {cs.label}
-                          </button>
-                          <div className="flex items-center gap-3 font-mono text-[11px]">
-                            <span className="text-slate-500">
-                              {cs.findings} finding{cs.findings === 1 ? "" : "s"}
-                            </span>
-                            <span className="text-slate-200 w-10 text-right">
-                              {cs.score}%
-                            </span>
-                          </div>
-                        </div>
-                        <div className="h-2 rounded-full bg-slate-800/90 overflow-hidden">
-                          <div
-                            className={`h-full rounded-full ${barColor}`}
-                            style={{
-                              width: `${cs.score}%`,
-                              transition: "width 500ms cubic-bezier(0.22, 1, 0.36, 1)",
-                            }}
-                          />
-                        </div>
-                      </div>
-                    );
-                  })}
                 </div>
               </div>
-            </div>
+            </section>
 
-            {/* KPI Strip */}
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-              {[
-                {
-                  label: "Active Entries",
-                  value: `${report.blackboard.activeEntries}`,
-                  sub: `of ${report.blackboard.totalEntries} total`,
-                },
-                {
-                  label: "Open Signals",
-                  value: `${report.blackboard.openSignals}`,
-                  sub: `${report.blackboard.criticalSignals} critical`,
-                },
-                {
-                  label: "Docs Fully Read",
-                  value: `${report.blackboard.fullyReadDocuments}/${report.blackboard.totalDocuments}`,
-                  sub: `iter ${report.blackboard.iteration}`,
-                },
-                {
-                  label: "Provenance Rate",
-                  value: `${report.blackboard.provenanceRate}%`,
-                  sub: "with source.document",
-                },
-                {
-                  label: "Verbatim Quotes",
-                  value: `${report.blackboard.evidenceQuoteRate}%`,
-                  sub: "with source.evidence",
-                },
-                {
-                  label: "Entity Clusters",
-                  value: `${report.entityClusters.length}`,
-                  sub: "variant groups",
-                },
-              ].map((kpi) => (
-                <div key={kpi.label} className="panel p-4">
-                  <div className="text-[11px] text-slate-400">{kpi.label}</div>
-                  <div className="text-2xl font-bold font-mono text-white mt-1">
-                    {kpi.value}
-                  </div>
-                  <div className="text-[11px] text-slate-500 mt-0.5">{kpi.sub}</div>
-                </div>
-              ))}
-            </div>
+            {/* 6-Axis Hairline Ledger Table */}
+            <section>
+              <h2 className="font-serif-ed text-xl font-bold text-[#1d2024] mb-3">
+                Six-Axis Verification Breakdown
+              </h2>
+              <div className="rule-top bg-white border-x border-b border-[#d8d3c6] overflow-x-auto">
+                <table className="w-full text-left text-[13.5px] border-collapse">
+                  <thead>
+                    <tr className="border-b border-[#2b2926] text-[11px] uppercase tracking-[0.07em] text-[#5c5a52]">
+                      <th className="py-2.5 px-4 font-semibold">Axis</th>
+                      <th className="py-2.5 px-4 font-semibold">Status Meter</th>
+                      <th className="py-2.5 px-4 font-semibold text-right">Findings</th>
+                      <th className="py-2.5 px-4 font-semibold text-right">Score</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {report.categoryScores.map((cs) => {
+                      const bar =
+                        cs.score >= 85
+                          ? "bg-[#1e5f3e]"
+                          : cs.score >= 65
+                            ? "bg-[#8a6420]"
+                            : "bg-[#7a2335]";
+                      return (
+                        <tr key={cs.category} className="border-b border-[#e7e3d8] last:border-b-0">
+                          <td className="py-3 px-4 font-medium">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setCatFilter(cs.category);
+                                setSevFilter("all");
+                                setActiveTab("findings");
+                              }}
+                              className="hover:text-[#7a2335] hover:underline text-left"
+                            >
+                              {cs.label}
+                            </button>
+                          </td>
+                          <td className="py-3 px-4 w-56">
+                            <div className="h-[5px] bg-[#ece8de]">
+                              <div className={`h-full ${bar}`} style={{ width: `${cs.score}%` }} />
+                            </div>
+                          </td>
+                          <td className="py-3 px-4 text-right font-mono text-[#5c5a52]">{cs.findings}</td>
+                          <td className="py-3 px-4 text-right font-mono font-semibold">{cs.score}%</td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </section>
 
-            {/* Priority Findings Preview */}
-            <div className="space-y-3">
-              <div className="flex items-center justify-between">
-                <h2 className="text-sm font-semibold text-white">
-                  Top Priority Findings
+            {/* Top Priority Findings */}
+            <section>
+              <div className="flex items-baseline justify-between mb-3">
+                <h2 className="font-serif-ed text-xl font-bold text-[#1d2024]">
+                  Priority Findings
                 </h2>
                 <button
                   type="button"
                   onClick={() => setActiveTab("findings")}
-                  className="text-xs text-cyan-300 hover:text-cyan-200"
+                  className="text-[12.5px] font-semibold text-[#7a2335] hover:underline"
                 >
-                  View all {report.findings.length} →
+                  Open full ledger ({report.findings.length}) →
                 </button>
               </div>
-              <div className="space-y-2.5">
+              <div className="rule-top border-x border-[#d8d3c6]">
                 {report.findings.slice(0, 5).map((f, idx) => (
                   <FindingCard key={f.id} finding={f} defaultOpen={idx === 1} />
                 ))}
               </div>
-            </div>
+            </section>
           </div>
         )}
 
-        {/* FINDINGS TAB */}
+        {/* FINDINGS */}
         {!loading && report && activeTab === "findings" && (
           <div className="space-y-4">
-            <div className="panel p-4 flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
+            <div className="flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between border-b border-[#d8d3c6] pb-3">
               <div className="flex flex-wrap items-center gap-1.5">
                 {SEVERITIES.map((s) => (
                   <button
                     key={s}
                     type="button"
                     onClick={() => setSevFilter(s)}
-                    className={`px-2.5 py-1 rounded-lg text-xs font-medium capitalize border transition-colors ${
+                    className={`px-2.5 py-1 text-[12px] font-mono capitalize border transition-colors ${
                       sevFilter === s
-                        ? "bg-cyan-500/20 text-cyan-200 border-cyan-400/40"
-                        : "bg-slate-900/60 text-slate-400 border-slate-800 hover:text-slate-200"
+                        ? "bg-[#7a2335] text-white border-[#7a2335]"
+                        : "bg-white text-[#2b2926] border-[#d8d3c6] hover:border-[#2b2926]"
                     }`}
                   >
                     {s}
@@ -521,7 +423,7 @@ export default function App() {
                 <select
                   value={catFilter}
                   onChange={(e) => setCatFilter(e.target.value as FindingCategory | "all")}
-                  className="px-3 py-1.5 rounded-lg text-xs bg-[#090D16] border border-slate-700 text-slate-200 outline-none focus:border-cyan-400"
+                  className="px-3 py-1.5 text-[12.5px] bg-white border border-[#a8a293] text-[#1d2024]"
                 >
                   {CATEGORIES.map((c) => (
                     <option key={c.key} value={c.key}>
@@ -530,26 +432,26 @@ export default function App() {
                   ))}
                 </select>
                 <div className="relative">
-                  <Search className="w-3.5 h-3.5 text-slate-500 absolute left-2.5 top-1/2 -translate-y-1/2" />
+                  <Search className="w-3.5 h-3.5 text-[#5c5a52] absolute left-2.5 top-1/2 -translate-y-1/2" />
                   <input
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
-                    placeholder="Filter findings, entry IDs..."
-                    className="pl-8 pr-3 py-1.5 w-full sm:w-56 rounded-lg text-xs bg-[#090D16] border border-slate-700 text-slate-200 placeholder-slate-500 outline-none focus:border-cyan-400"
+                    placeholder="Filter findings, entry IDs…"
+                    className="pl-8 pr-3 py-1.5 w-full sm:w-56 text-[12.5px] bg-white border border-[#a8a293] text-[#1d2024] placeholder-[#827f76]"
                   />
                 </div>
               </div>
             </div>
 
             {filteredFindings.length === 0 ? (
-              <div className="panel p-10 text-center space-y-2">
-                <CheckCircle2 className="w-7 h-7 text-emerald-400 mx-auto" />
-                <div className="text-sm font-medium text-slate-200">
+              <div className="sheet p-10 text-center space-y-2">
+                <CheckCircle2 className="w-6 h-6 text-[#1e5f3e] mx-auto" />
+                <div className="text-[13.5px] font-medium text-[#1d2024]">
                   No findings match the active filters.
                 </div>
               </div>
             ) : (
-              <div className="space-y-2.5">
+              <div className="rule-top border-x border-[#d8d3c6]">
                 {filteredFindings.map((f) => (
                   <FindingCard key={f.id} finding={f} />
                 ))}
@@ -558,73 +460,60 @@ export default function App() {
           </div>
         )}
 
-        {/* ENTITIES TAB */}
+        {/* ENTITIES */}
         {!loading && report && activeTab === "entities" && (
           <div className="space-y-4">
-            <p className="text-xs text-slate-400">
-              Surface-form clusters automatically extracted from{" "}
-              <code className="text-cyan-300 font-mono">
-                structural_profile.key_entities
-              </code>{" "}
-              and active blackboard entries using legal-suffix normalization, token
-              stemming, and edit-distance matching.
+            <p className="text-[13px] text-[#5c5a52]">
+              Surface-form clusters extracted from <code className="text-[#7a2335]">structural_profile.key_entities</code> and active blackboard entries using legal-suffix normalization and edit distance.
             </p>
             {report.entityClusters.length === 0 ? (
-              <div className="panel p-10 text-center text-sm text-slate-400">
+              <div className="sheet p-10 text-center text-[13px] text-[#5c5a52]">
                 No multi-variant entity clusters detected.
               </div>
             ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {report.entityClusters.map((c, idx) => (
-                  <div key={idx} className="panel p-5 space-y-3">
-                    <div className="flex items-start justify-between gap-3">
-                      <div>
-                        <div className="text-[10px] font-mono uppercase tracking-wider text-slate-500">
-                          Canonical Entity
-                        </div>
-                        <div className="text-sm font-semibold text-white mt-0.5">
-                          {c.canonical}
-                        </div>
-                      </div>
-                      <span className="text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-cyan-500/10 text-cyan-300 border border-cyan-500/30">
-                        {c.driftType.replace("_", " ")}
-                      </span>
-                    </div>
-                    <div className="space-y-2 pt-1">
-                      {c.variants.map((v) => (
-                        <div
-                          key={v.name}
-                          className="rounded-lg bg-[#090D16] border border-slate-800/80 px-3 py-2 text-xs flex items-center justify-between gap-3"
-                        >
-                          <div className="min-w-0">
-                            <div className="font-mono text-slate-200 truncate">
-                              {v.name}
+              <div className="rule-top bg-white border-x border-b border-[#d8d3c6] overflow-x-auto">
+                <table className="w-full text-left text-[13px] border-collapse">
+                  <thead>
+                    <tr className="border-b border-[#2b2926] text-[11px] uppercase tracking-[0.07em] text-[#5c5a52]">
+                      <th className="py-2.5 px-4 font-semibold">Canonical Entity</th>
+                      <th className="py-2.5 px-4 font-semibold">Drift Type</th>
+                      <th className="py-2.5 px-4 font-semibold">Observed Surface Variants</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {report.entityClusters.map((c, idx) => (
+                      <tr key={idx} className="border-b border-[#e7e3d8] align-top">
+                        <td className="py-3.5 px-4 font-semibold text-[#1d2024]">{c.canonical}</td>
+                        <td className="py-3.5 px-4 font-mono text-[11px] uppercase text-[#7a2335] whitespace-nowrap">
+                          {c.driftType.replace("_", " ")}
+                        </td>
+                        <td className="py-3.5 px-4 space-y-1">
+                          {c.variants.map((v) => (
+                            <div key={v.name} className="flex items-baseline justify-between gap-4 border-b border-dotted border-[#d8d3c6] last:border-b-0 pb-1 last:pb-0">
+                              <span className="font-mono text-[#1d2024]">{v.name}</span>
+                              <span className="text-[11px] font-mono text-[#5c5a52] shrink-0">
+                                ×{v.count} {v.documents.length ? `· ${v.documents.join(", ")}` : ""}
+                              </span>
                             </div>
-                            <div className="text-[10px] text-slate-500 truncate mt-0.5">
-                              {v.documents.join(", ") || "no document tag"}
-                            </div>
-                          </div>
-                          <span className="font-mono text-[11px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 shrink-0">
-                            ×{v.count}
-                          </span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                ))}
+                          ))}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               </div>
             )}
           </div>
         )}
 
-        {/* HYGIENE TAB */}
+        {/* HYGIENE */}
         {!loading && report && activeTab === "hygiene" && (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-            <div className="panel p-6 space-y-4">
-              <h2 className="text-sm font-semibold text-white">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="sheet p-6 space-y-4">
+              <h2 className="font-serif-ed text-xl font-bold text-[#1d2024]">
                 Active Entry Composition
               </h2>
-              <div className="space-y-3">
+              <div className="space-y-3 border-t border-[#e7e3d8] pt-3">
                 {Object.entries(report.blackboard.entryTypes)
                   .sort((a, b) => b[1] - a[1])
                   .map(([type, count]) => {
@@ -633,17 +522,12 @@ export default function App() {
                     );
                     return (
                       <div key={type}>
-                        <div className="flex justify-between text-xs mb-1">
-                          <span className="capitalize text-slate-300">{type}</span>
-                          <span className="font-mono text-slate-400">
-                            {count} ({pct}%)
-                          </span>
+                        <div className="flex justify-between text-[12.5px] mb-1">
+                          <span className="capitalize font-medium">{type}</span>
+                          <span className="font-mono text-[#5c5a52]">{count} ({pct}%)</span>
                         </div>
-                        <div className="h-2 rounded-full bg-slate-800 overflow-hidden">
-                          <div
-                            className="h-full bg-cyan-400 rounded-full"
-                            style={{ width: `${pct}%` }}
-                          />
+                        <div className="h-[5px] bg-[#ece8de]">
+                          <div className="h-full bg-[#2b2926]" style={{ width: `${pct}%` }} />
                         </div>
                       </div>
                     );
@@ -651,79 +535,53 @@ export default function App() {
               </div>
             </div>
 
-            <div className="panel p-6 space-y-4">
-              <h2 className="text-sm font-semibold text-white">
-                Signal Lifecycle Breakdown
+            <div className="sheet p-6 space-y-4">
+              <h2 className="font-serif-ed text-xl font-bold text-[#1d2024]">
+                Signal Lifecycle Ledger
               </h2>
-              <div className="grid grid-cols-2 gap-3">
+              <dl className="divide-y divide-[#e7e3d8] border-y border-[#e7e3d8] text-[13.5px]">
                 {[
-                  {
-                    label: "Addressed",
-                    val: report.blackboard.addressedSignals,
-                    cls: "text-emerald-300 border-emerald-500/20 bg-emerald-500/10",
-                  },
-                  {
-                    label: "Open",
-                    val: report.blackboard.openSignals,
-                    cls: "text-amber-300 border-amber-500/20 bg-amber-500/10",
-                  },
-                  {
-                    label: "Critical Open",
-                    val: report.blackboard.criticalSignals,
-                    cls: "text-rose-300 border-rose-500/20 bg-rose-500/10",
-                  },
-                  {
-                    label: "Expired",
-                    val: report.blackboard.expiredSignals,
-                    cls: "text-slate-300 border-slate-700 bg-slate-800/60",
-                  },
-                ].map((item) => (
-                  <div key={item.label} className={`rounded-xl border p-4 ${item.cls}`}>
-                    <div className="text-[11px] opacity-80">{item.label}</div>
-                    <div className="text-2xl font-bold font-mono mt-1">{item.val}</div>
+                  ["Addressed signals", report.blackboard.addressedSignals, "text-[#1e5f3e]"],
+                  ["Open signals", report.blackboard.openSignals, "text-[#8a6420]"],
+                  ["Critical open signals", report.blackboard.criticalSignals, "text-[#7a2335]"],
+                  ["Expired signals", report.blackboard.expiredSignals, "text-[#5c5a52]"],
+                ].map(([lbl, val, cls]) => (
+                  <div key={String(lbl)} className="flex justify-between py-2.5">
+                    <dt className="text-[#5c5a52]">{lbl}</dt>
+                    <dd className={`font-mono font-semibold ${cls}`}>{val}</dd>
                   </div>
                 ))}
-              </div>
-              <div className="pt-2 border-t border-slate-800 text-xs text-slate-400 space-y-1">
-                <div>
-                  CLI gate command:{" "}
-                  <code className="font-mono text-cyan-300">
-                    swarmlint audit blackboard.json --fail-on critical
-                  </code>
-                </div>
+              </dl>
+              <div className="text-[12px] text-[#5c5a52] space-y-1">
+                <div>CLI gate: <code className="text-[#1d2024]">swarmlint audit blackboard.json --fail-on critical</code></div>
                 {typeof report.blackboard.tokensUsed === "number" && (
-                  <div>
-                    Tokens recorded in swarm run:{" "}
-                    <span className="font-mono text-slate-200">
-                      {report.blackboard.tokensUsed.toLocaleString("en-US")}
-                    </span>
-                  </div>
+                  <div>Tokens recorded: <strong className="font-mono text-[#1d2024]">{report.blackboard.tokensUsed.toLocaleString("en-US")}</strong></div>
                 )}
               </div>
             </div>
           </div>
         )}
 
-        {/* PATCH & EXPORT TAB */}
+        {/* PATCH & EXPORT */}
         {!loading && report && activeTab === "patch" && (
-          <div className="panel overflow-hidden">
-            <div className="px-5 py-3.5 border-b border-slate-800 flex flex-wrap items-center justify-between gap-3">
+          <div className="sheet overflow-hidden">
+            <div className="px-5 py-3 border-b border-[#d8d3c6] bg-[#faf9f5] flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-1.5">
                 {(
                   [
                     ["patch", "bb_write Patch JSON"],
                     ["markdown", "Audit Report (.md)"],
-                    ["prompt", "Verification Pass Prompt"],
+                    ["prompt", "Verification Prompt"],
                   ] as const
                 ).map(([k, label]) => (
                   <button
                     key={k}
                     type="button"
                     onClick={() => setPatchView(k)}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors ${
+                    className={`px-3 py-1 text-[12px] font-medium border transition-colors ${
                       patchView === k
-                        ? "bg-cyan-500/20 text-cyan-200 border-cyan-400/40"
-                        : "bg-slate-900/60 text-slate-400 border-slate-800 hover:text-slate-200"
+                        ? "bg-[#1d2024] text-white border-[#1d2024]"
+                        : "bg-white text-[#2b2926] border-[#d8d3c6]"
                     }`}
                   >
                     {label}
@@ -734,47 +592,39 @@ export default function App() {
                 <button
                   type="button"
                   onClick={handleCopyAll}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition-colors"
+                  className="inline-flex items-center gap-1.5 px-3 py-1 text-[12px] font-medium border border-[#2b2926] bg-white hover:bg-[#f0ede5]"
                 >
                   {copiedPatch ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
                   {copiedPatch ? "Copied" : "Copy"}
                 </button>
                 <button
                   type="button"
-                  onClick={() =>
-                    downloadFile(
-                      patchOutput.filename,
-                      patchOutput.content,
-                      patchOutput.mime
-                    )
-                  }
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-cyan-500 hover:bg-cyan-400 text-slate-950 transition-colors"
+                  onClick={() => downloadFile(patchOutput.filename, patchOutput.content, patchOutput.mime)}
+                  className="inline-flex items-center gap-1.5 px-3 py-1 text-[12px] font-medium bg-[#7a2335] hover:bg-[#5e1a28] text-white"
                 >
                   <Download className="w-3.5 h-3.5" />
                   Download
                 </button>
               </div>
             </div>
-            <pre className="p-5 text-xs font-mono text-slate-300 overflow-auto max-h-[560px] bg-[#070B12] leading-relaxed">
+            <pre className="p-5 text-[12px] font-mono text-[#1d2024] overflow-auto max-h-[560px] bg-white leading-relaxed">
               {patchOutput.content}
             </pre>
           </div>
         )}
       </main>
 
-      <footer className="border-t border-slate-800/70 py-5 px-6 text-center text-[11px] text-slate-500">
+      <footer className="border-t border-[#d8d3c6] py-5 px-5 text-center text-[11.5px] text-[#5c5a52]">
         SwarmLint · MIT License · Built on{" "}
         <a
           href="https://github.com/dl1683/irys-stateful-swarms"
           target="_blank"
           rel="noreferrer"
-          className="text-slate-400 hover:text-cyan-300 underline decoration-slate-700"
+          className="underline hover:text-[#7a2335]"
         >
           dl1683/irys-stateful-swarms
         </a>{" "}
-        &amp;{" "}
-        <code className="font-mono text-slate-400">@iqidis/blackboard-mcp</code> ·
-        Runs 100% locally in your browser.
+        &amp; <code>@iqidis/blackboard-mcp</code> · Runs deterministically in-browser.
       </footer>
     </div>
   );
